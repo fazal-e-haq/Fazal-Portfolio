@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../services/analytics_service.dart';
 
 class ContactController extends GetxController {
+  ContactController({Future<bool> Function(Uri)? openDraft})
+    : _openDraft = openDraft ?? _launchExternalDraft;
+
+  final Future<bool> Function(Uri) _openDraft;
+
+  static Future<bool> _launchExternalDraft(Uri uri) =>
+      launchUrl(uri, mode: LaunchMode.externalApplication);
+
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController messageController = TextEditingController();
@@ -11,6 +20,7 @@ class ContactController extends GetxController {
   final nameError = RxnString();
   final emailError = RxnString();
   final messageError = RxnString();
+  final launchError = RxnString();
 
   final _hoverStates = <String, bool>{}.obs;
 
@@ -42,19 +52,24 @@ class ContactController extends GetxController {
   }
 
   Future<void> sendEmail() async {
+    if (isSending) return;
+    launchError.value = null;
     final String name = nameController.text.trim();
     final String email = emailController.text.trim();
     final String message = messageController.text.trim();
 
     nameError.value = name.isEmpty ? 'Please enter your name' : null;
-    emailError.value = email.isEmpty ? 'Please enter your email' : null;
+    emailError.value = email.isEmpty
+        ? 'Please enter your email'
+        : (GetUtils.isEmail(email) ? null : 'Enter a valid email address');
     messageError.value = message.isEmpty ? 'Please enter a message' : null;
 
-    if (name.isEmpty || email.isEmpty || message.isEmpty) {
+    if (nameError.value != null ||
+        emailError.value != null ||
+        messageError.value != null) {
       return;
     }
 
-    AnalyticsService.logContactSubmit();
     _setSending(true);
 
     try {
@@ -81,15 +96,15 @@ class ContactController extends GetxController {
         }),
       );
 
-      await launchUrl(emailUri, mode: LaunchMode.externalApplication);
-
-      // Clear form
-      nameController.clear();
-      emailController.clear();
-      messageController.clear();
-      selectedScopes.clear();
-    } catch (e) {
-      // Removed error snackbar as requested
+      final opened = await _openDraft(emailUri);
+      if (opened) {
+        AnalyticsService.logEvent('contact_email_draft_opened', {});
+      } else {
+        launchError.value = 'No email app opened. Your draft is still here.';
+      }
+    } catch (_) {
+      launchError.value =
+          'Could not open your email app. Your draft is still here.';
     } finally {
       _setSending(false);
     }

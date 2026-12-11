@@ -58,7 +58,7 @@ void main() {
   );
 
   testWidgets(
-    'Scroll3DSection applies 3D diagonal transforms across desktop, tablet, and mobile',
+    'Paper reveals keep content mounted through scroll at all viewport widths',
     (WidgetTester tester) async {
       for (final size in [
         const Size(1440, 900), // Desktop
@@ -119,93 +119,92 @@ void main() {
     },
   );
 
-  testWidgets(
-    'ProjectsSection shows latest project first in Play Store view and stacks on scroll',
-    (WidgetTester tester) async {
-      const testProjects = [
-        ProjectModel(
-          id: '1',
-          title: 'First App',
-          logo: '',
-          shortDescription: 'First mobile app',
-          description: 'Detailed description of First App.',
-          imagePath: '',
-          screenshots: [],
-          downloads: '1k+',
-          rating: '4.7',
-          type: 'Mobile App',
-          tags: ['Flutter', 'Dart'],
-        ),
-        ProjectModel(
-          id: '2',
-          title: 'Second App',
-          logo: '',
-          shortDescription: 'Second web app',
-          description: 'Detailed description of Second App.',
-          imagePath: '',
-          screenshots: [],
-          downloads: '5k+',
-          rating: '4.8',
-          type: 'Web App',
-          tags: ['Flutter', 'Firebase'],
-        ),
-        ProjectModel(
-          id: '3',
-          title: 'Latest Third App',
-          logo: '',
-          shortDescription: 'Newest flagship app',
-          description: 'Detailed description of Latest Third App.',
-          imagePath: '',
-          screenshots: [],
-          downloads: '10k+',
-          rating: '4.9',
-          type: 'Mobile App',
-          tags: ['Flutter', 'GetX'],
-        ),
-      ];
+  testWidgets('Projects remain in normal document order while scrolling', (
+    WidgetTester tester,
+  ) async {
+    const testProjects = [
+      ProjectModel(
+        id: '1',
+        title: 'First App',
+        logo: '',
+        shortDescription: 'First mobile app',
+        description: 'Detailed description of First App.',
+        imagePath: '',
+        screenshots: [],
+        downloads: '1k+',
+        rating: '4.7',
+        type: 'Mobile App',
+        tags: ['Flutter', 'Dart'],
+      ),
+      ProjectModel(
+        id: '2',
+        title: 'Second App',
+        logo: '',
+        shortDescription: 'Second web app',
+        description: 'Detailed description of Second App.',
+        imagePath: '',
+        screenshots: [],
+        downloads: '5k+',
+        rating: '4.8',
+        type: 'Web App',
+        tags: ['Flutter', 'Firebase'],
+      ),
+      ProjectModel(
+        id: '3',
+        title: 'Latest Third App',
+        logo: '',
+        shortDescription: 'Newest flagship app',
+        description: 'Detailed description of Latest Third App.',
+        imagePath: '',
+        screenshots: [],
+        downloads: '10k+',
+        rating: '4.9',
+        type: 'Mobile App',
+        tags: ['Flutter', 'GetX'],
+      ),
+    ];
 
-      for (final size in [const Size(1440, 900), const Size(390, 844)]) {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1.0;
+    for (final size in [const Size(1440, 900), const Size(390, 844)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
 
-        final scrollController = ScrollController();
+      final scrollController = ScrollController();
 
-        await tester.pumpWidget(
-          GetMaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                controller: scrollController,
-                child: Column(
-                  children: [
-                    ProjectsSection(
-                      scrollController: scrollController,
-                      customProjects: testProjects,
-                    ),
-                    const SizedBox(height: 800),
-                  ],
-                ),
+      await tester.pumpWidget(
+        GetMaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              controller: scrollController,
+              child: Column(
+                children: [
+                  ProjectsSection(
+                    scrollController: scrollController,
+                    customProjects: testProjects,
+                  ),
+                  const SizedBox(height: 800),
+                ],
               ),
             ),
           ),
-        );
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(ProjectsSection), findsOneWidget);
+      expect(find.text('Latest Third App'), findsAtLeastNWidgets(1));
+
+      // Scroll through the project cards without changing their order.
+      for (final offset in [250.0, 520.0, 800.0, 1050.0]) {
+        scrollController.jumpTo(offset);
         await tester.pump();
-
-        expect(find.byType(ProjectsSection), findsOneWidget);
-        expect(find.text('Latest Third App'), findsAtLeastNWidgets(1));
-
-        // Scroll down to stack Second App (#02) and First App (#01) on top while keeping titles visible
-        for (final offset in [250.0, 520.0, 800.0, 1050.0]) {
-          scrollController.jumpTo(offset);
-          await tester.pump();
-        }
-
-        // All stacked project titles remain visible in the stack
-        expect(find.text('Latest Third App'), findsAtLeastNWidgets(1));
-        expect(find.text('Second App'), findsAtLeastNWidgets(1));
-        expect(find.text('First App'), findsAtLeastNWidgets(1));
       }
 
-      addTearDown(tester.view.resetPhysicalSize);
-    },
-  );
+      // Each project keeps its title and widget identity.
+      expect(find.text('Latest Third App'), findsAtLeastNWidgets(1));
+      expect(find.text('Second App'), findsAtLeastNWidgets(1));
+      expect(find.text('First App'), findsAtLeastNWidgets(1));
+    }
+
+    addTearDown(tester.view.resetPhysicalSize);
+  });
 }

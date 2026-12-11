@@ -5,10 +5,10 @@ class Projects {
     ProjectModel(
       id: '1',
       title: 'CutCount',
+      caseStudyPath: '/projects/cutcount',
       logo: 'assets/Images/works/cutcount/cutcount-logo.webp',
       shortDescription: 'Local barber tracking & earnings app.',
-      description:
-          'A local, private application designed for barbers to safely track daily haircut counts and automatically calculate total earnings with zero internet required.',
+      description: 'A local, private application designed for barbers to safely track daily haircut counts and automatically calculate total earnings with zero internet required.',
       imagePath: 'assets/Images/works/cutcount/cutcount-dashboard-ss.webp',
       screenshots: [
         'assets/Images/works/cutcount/cutcount-dashboard-ss.webp',
@@ -19,15 +19,15 @@ class Projects {
       rating: 'Not yet rated',
       type: 'Mobile App',
       tags: ['Flutter', 'Dart', 'Isar DB', 'Provider'],
-      codeUrl: 'https://github.com/fazal-e-haq/CutCount.git',
+      codeUrl: 'https://github.com/fazal-e-haq/CutCount',
     ),
     ProjectModel(
       id: '2',
       title: 'CopyFlutter',
+      caseStudyPath: '/projects/copyflutter',
       logo: 'assets/Images/works/copyflutter/copyflutter-logo.webp',
-      shortDescription: 'Open-source Flutter UI component & template library.',
-      description:
-          'A curated library of responsive, copy-paste Flutter UI components, interactive widgets, buttons, loaders, and templates built to supercharge developer workflows.',
+      shortDescription: 'Copy-ready Flutter UI components and templates.',
+      description: 'A curated library of responsive, copy-paste Flutter UI components, interactive widgets, buttons, loaders, and templates built to supercharge developer workflows.',
       imagePath: 'assets/Images/works/copyflutter/home_page.webp',
       screenshots: [
         'assets/Images/works/copyflutter/home_page.webp',

@@ -41,14 +41,13 @@ A handcrafted personal portfolio website with a unique **Pencil Sketch & Hand-Dr
 - **Framework:** Flutter Web (Dart 3+)
 - **State Management:** GetX
 - **Theme:** Pencil Sketch & Hand-Drawn Brutalism (Zero digital shadows, organic double-pencil outlines)
-- **Hosting & Analytics:** Firebase Hosting, Google Analytics 4, Firebase Web SDK
+- **Hosting & Analytics:** Firebase Hosting and Google Analytics 4
 
-### 📑 What's Inside
-- **Chalkboard Splash:** Authentic erased blackboard intro with chalk lettering and full-screen paper expansion (plays once per session via `sessionStorage`).
-- **Intro Section:** Hero introduction, profile illustration, and quick call-to-action buttons.
-- **About Section:** Background story, core values, and development metrics.
-- **Projects Section:** Interactive sketch cards showcasing flagship mobile and web applications.
-- **Contact Section:** Direct hand-drawn inquiry form with real-time field validation.
+### What's inside
+- A pencil-sketch hero that presents the offer and work links immediately.
+- Scroll-linked portrait and project motion with a reduced-motion path; the About illustration animates only on interaction.
+- A readable HTML homepage that stays available until Flutter paints. Project case studies work without JavaScript at `/projects/cutcount` and `/projects/copyflutter`.
+- Firebase Hosting clean URLs, a canonical sitemap and a real missing-page response. The contact form opens an email draft without clearing text.
 
 ---
 
@@ -65,6 +64,25 @@ flutter pub get
 # 3. Run on Chrome
 flutter run -d chrome
 ```
+
+## Validate before publishing
+
+Use Flutter 3.50.0 for the checked dependency lock. For the full routing
+check, serve the release build with Firebase Hosting Emulator; a Flutter
+development server does not implement the Firebase routing configuration.
+
+```bash
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+node --test test/web_delivery_test.cjs
+flutter build web --release
+firebase emulators:start --only hosting
+```
+
+Check the home and both case studies, reload with JavaScript disabled, and
+confirm an unknown URL returns HTTP 404. A same-repository GitHub PR triggers
+a Firebase preview; pushing to `main` triggers live deployment.
 
 ---
 

@@ -11,7 +11,6 @@ import '../../widgets/animations/scroll_3d_section.dart';
 import '../../widgets/nav_bar_widget.dart';
 import '../../widgets/bottom_nav_bar_widget.dart';
 import 'scroll_coordinator_controller.dart';
-import '../../widgets/animations/smooth_mouse_scroll.dart';
 
 /// Main single-page scrollable portfolio shell.
 ///
@@ -46,24 +45,6 @@ class _WebHomePageState extends State<WebHomePage> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Warm up the image cache so hero image and logo load instantly without hitching
-    precacheImage(
-      const AssetImage('assets/Images/my-image/my-pic.webp'),
-      context,
-    );
-    precacheImage(
-      const AssetImage('assets/Images/brand/fazal-logo.webp'),
-      context,
-    );
-    precacheImage(
-      const AssetImage('assets/Images/works/cutcount/cutcount-logo.webp'),
-      context,
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -83,70 +64,122 @@ class _WebHomePageState extends State<WebHomePage> {
           appBar: (!isMobile) ? const NavBarWidget() : null,
           bottomNavigationBar: isMobile ? const BottomNavBarWidget() : null,
           body: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(
-              context,
-            ).copyWith(scrollbars: false),
-            child: SmoothMouseScroll(
-              scrollController: _scrollCoordinator.scrollController,
-              enabled: !isMobile,
-              child: SingleChildScrollView(
-                controller: _scrollCoordinator.scrollController,
-                physics: isMobile
-                    ? const BouncingScrollPhysics(
-                        parent: ClampingScrollPhysics(),
-                      )
-                    : const NeverScrollableScrollPhysics(),
-                child: Column(
-                children: [
-                  KeyedSubtree(
-                    key: _sectionKeys[0],
-                    child: Introduction(
-                      scrollController: _scrollCoordinator.scrollController,
-                    ),
-                  ),
-                  SizedBox(height: introToAboutGap),
-                  KeyedSubtree(
-                    key: _sectionKeys[1],
-                    child: Scroll3DSection(
-                      scrollController: _scrollCoordinator.scrollController,
-                      diagonalDirection: 1,
-                      padding: EdgeInsets.only(
-                        top: isMobile ? 12.0 : 20.0,
-                        bottom: isMobile ? 36.0 : 48.0,
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  controller: _scrollCoordinator.scrollController,
+                  physics: const ClampingScrollPhysics(),
+                  child: Column(
+                    children: [
+                      KeyedSubtree(
+                        key: _sectionKeys[0],
+                        child: Introduction(
+                          scrollController: _scrollCoordinator.scrollController,
+                          onViewWork: () =>
+                              _scrollCoordinator.scrollToSection(2),
+                        ),
                       ),
-                      child: const AboutSection(),
-                    ),
-                  ),
-                  SizedBox(height: sectionGap),
-                  KeyedSubtree(
-                    key: _sectionKeys[2],
-                    child: Scroll3DSection(
-                      scrollController: _scrollCoordinator.scrollController,
-                      diagonalDirection: -1,
-                      padding: const EdgeInsets.symmetric(vertical: 48.0),
-                      child: ProjectsSection(
-                        scrollController: _scrollCoordinator.scrollController,
+                      SizedBox(height: introToAboutGap),
+                      KeyedSubtree(
+                        key: _sectionKeys[1],
+                        child: Scroll3DSection(
+                          scrollController: _scrollCoordinator.scrollController,
+                          diagonalDirection: 1,
+                          padding: EdgeInsets.only(
+                            top: isMobile ? 12.0 : 20.0,
+                            bottom: isMobile ? 36.0 : 48.0,
+                          ),
+                          child: const AboutSection(),
+                        ),
                       ),
+                      SizedBox(height: sectionGap),
+                      KeyedSubtree(
+                        key: _sectionKeys[2],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 48),
+                          child: ProjectsSection(
+                            scrollController:
+                                _scrollCoordinator.scrollController,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: sectionGap),
+                      KeyedSubtree(
+                        key: _sectionKeys[3],
+                        child: Scroll3DSection(
+                          scrollController: _scrollCoordinator.scrollController,
+                          diagonalDirection: 1,
+                          padding: const EdgeInsets.symmetric(vertical: 48.0),
+                          child: const ContactSection(),
+                        ),
+                      ),
+                      if (isMobile) const SizedBox(height: 120),
+                    ],
+                  ),
+                ),
+                if (!MediaQuery.disableAnimationsOf(context))
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: _ReadingProgress(
+                      controller: _scrollCoordinator.scrollController,
                     ),
                   ),
-                  SizedBox(height: sectionGap),
-                  KeyedSubtree(
-                    key: _sectionKeys[3],
-                    child: Scroll3DSection(
-                      scrollController: _scrollCoordinator.scrollController,
-                      diagonalDirection: 1,
-                      padding: const EdgeInsets.symmetric(vertical: 48.0),
-                      child: const ContactSection(),
-                    ),
-                  ),
-                  if (isMobile) const SizedBox(height: 120),
-                ],
-              ),
+              ],
             ),
           ),
-        ),
-      );
+        );
       },
     );
   }
+}
+
+/// Separate paint layer: changing scroll position does not rebuild the page.
+class _ReadingProgress extends StatelessWidget {
+  const _ReadingProgress({required this.controller});
+
+  final ScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: 3,
+          child: CustomPaint(painter: _ProgressInk(controller)),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressInk extends CustomPainter {
+  _ProgressInk(this.controller) : super(repaint: controller);
+
+  final ScrollController controller;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!controller.hasClients || !controller.position.hasContentDimensions)
+      return;
+    final max = controller.position.maxScrollExtent;
+    if (max <= 0) return;
+    final progress = (controller.offset / max).clamp(0.0, 1.0);
+    if (progress == 0) return;
+    canvas.drawLine(
+      Offset(0, size.height / 2),
+      Offset(size.width * progress, size.height / 2),
+      Paint()
+        ..color = AppColors.textSecondary
+        ..strokeWidth = size.height
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ProgressInk oldDelegate) =>
+      oldDelegate.controller != controller;
 }

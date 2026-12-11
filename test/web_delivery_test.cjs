@@ -1,0 +1,74 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const loader = fs.readFileSync('web/portfolio-loader.js', 'utf8');
+const base = 'https://fazal-portfolio.web.app';
+
+function boot(fragment = '') {
+  const attached = [];
+  const events = {};
+  const classes = new Set();
+  const fallback = { hidden: false, addEventListener: (type, cb) => { events[type] = cb; } };
+  const state = { mounted: false };
+  const window = { addEventListener: (type, cb) => { events[type] = cb; } };
+  vm.runInNewContext(loader, {
+    window,
+    location: { hash: fragment },
+    requestAnimationFrame: (cb) => cb(),
+    document: {
+      getElementById: (id) => id === 'portfolio-html' ? fallback : null,
+      querySelector: (selector) => selector === '#portfolio-app flutter-view' && state.mounted,
+      createElement: () => ({}),
+      body: { append: (node) => attached.push(node.src) },
+      head: { append: (node) => attached.push(node.src) },
+      documentElement: { classList: classes },
+    },
+  });
+  return { attached, events, classes, fallback, state };
+}
+
+test('HTML remains available while Flutter is loading', () => {
+  const { attached, classes, fallback } = boot();
+  assert.ok(attached.includes('/flutter_bootstrap.js'));
+  assert.equal(fallback.hidden, false);
+  assert.equal(classes.has('portfolio-ready'), false);
+});
+test('handoff requires the first frame and a mounted view', () => {
+  const { events, state, fallback } = boot();
+  events['flutter-first-frame']();
+  assert.equal(fallback.hidden, false);
+  state.mounted = true;
+  events['flutter-first-frame']();
+  assert.equal(fallback.hidden, true);
+});
+test('reading or selecting a section preserves the static experience', () => {
+  const { events, state, fallback } = boot();
+  events.focusin();
+  state.mounted = true;
+  events['flutter-first-frame']();
+  assert.equal(fallback.hidden, false);
+  assert.deepEqual(boot('#works').attached, []);
+});
+test('all sitemap URLs have matching HTML canonicals', () => {
+  const sitemap = fs.readFileSync('web/sitemap.xml', 'utf8');
+  const paths = ['', '/projects/cutcount', '/projects/copyflutter'];
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]),
+    paths.map((p) => base + (p || '/')));
+  for (const p of paths) {
+    const html = fs.readFileSync('web' + (p || '/index') + '.html', 'utf8');
+    assert.ok(html.includes('rel="canonical" href="' + base + (p || '/') + '"'));
+    assert.equal([...html.matchAll(/<h1[> ]/g)].length, 1);
+    for (const block of html.matchAll(/<script type="application\/ld\+json">\s*(.*?)\s*<\/script>/gs)) {
+      assert.doesNotThrow(() => JSON.parse(block[1]));
+    }
+  }
+});
+test('Hosting does not rewrite missing paths to the homepage', () => {
+  const { hosting } = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+  assert.equal(hosting.cleanUrls, true);
+  assert.equal(hosting.rewrites, undefined);
+  const missing = fs.readFileSync('web/404.html', 'utf8');
+  assert.match(missing, /name="robots" content="noindex"/);
+});
