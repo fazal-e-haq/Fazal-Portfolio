@@ -79,6 +79,8 @@ class _WebHomePageState extends State<WebHomePage> {
                           scrollController: _scrollCoordinator.scrollController,
                           onViewWork: () =>
                               _scrollCoordinator.scrollToSection(2),
+                          onDiscussProject: () =>
+                              _scrollCoordinator.scrollToSection(3),
                         ),
                       ),
                       SizedBox(height: introToAboutGap),

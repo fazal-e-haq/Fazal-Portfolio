@@ -20,3 +20,10 @@ html.portfolio-ready, html.portfolio-ready body{overflow:hidden;width:100%;heigh
 
 #portfolio-app{position:fixed;inset:0;visibility:hidden;pointer-events:none}
 .portfolio-ready #portfolio-app{visibility:visible;pointer-events:auto}
+
+.hero-proof{margin-top:12px;gap:4px 20px}
+.hero-proof a,.actions .button{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
+.button{transition:background-color .13s ease-out,transform .13s ease-out}
+.button:active{transform:translateY(1px)}
+@media(hover:hover){.button:hover{background:#f7e6c5;transform:translateY(-1px)}.button.primary:hover{background:#433821}}
+@media(prefers-reduced-motion:reduce){.button{transition:none}.button:hover,.button:active{transform:none}}

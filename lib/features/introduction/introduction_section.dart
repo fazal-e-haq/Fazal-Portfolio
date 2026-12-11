@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/link.dart';
 
 import '../../core/constants/app_sizes.dart';
 import '../../core/themes/theme.dart';
@@ -8,10 +9,16 @@ import '../../widgets/sketch_painter.dart';
 
 /// The message and actions are immediately readable; only the artwork moves.
 class Introduction extends StatelessWidget {
-  const Introduction({super.key, this.scrollController, this.onViewWork});
+  const Introduction({
+    super.key,
+    this.scrollController,
+    this.onViewWork,
+    this.onDiscussProject,
+  });
 
   final ScrollController? scrollController;
   final VoidCallback? onViewWork;
+  final VoidCallback? onDiscussProject;
 
   static const _portrait = 'assets/Images/my-image/my-pic.webp';
 
@@ -24,7 +31,11 @@ class Introduction extends StatelessWidget {
           scrollController: scrollController,
           compact: !wide,
         );
-        final content = _TitleBlock(wide: wide, onViewWork: onViewWork);
+        final content = _TitleBlock(
+          wide: wide,
+          onViewWork: onViewWork,
+          onDiscussProject: onDiscussProject,
+        );
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1320),
@@ -56,10 +67,55 @@ class Introduction extends StatelessWidget {
 }
 
 class _TitleBlock extends StatelessWidget {
-  const _TitleBlock({required this.wide, required this.onViewWork});
+  const _TitleBlock({
+    required this.wide,
+    required this.onViewWork,
+    required this.onDiscussProject,
+  });
 
   final bool wide;
   final VoidCallback? onViewWork;
+  final VoidCallback? onDiscussProject;
+
+  ButtonStyle _actionStyle(BuildContext context, {required bool primary}) {
+    final ink = primary ? AppColors.background : AppColors.textMain;
+    final focusRing = primary ? AppColors.textMain : AppColors.textSecondary;
+    return ButtonStyle(
+      animationDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 130),
+      minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      ),
+      foregroundColor: WidgetStatePropertyAll(ink),
+      backgroundColor: WidgetStatePropertyAll(
+        primary ? AppColors.textMain : Colors.transparent,
+      ),
+      shape: const WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(13)),
+        ),
+      ),
+      side: WidgetStateProperty.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.focused)
+              ? focusRing
+              : AppColors.textMain,
+          width: states.contains(WidgetState.focused) ? 2.5 : 1,
+        ),
+      ),
+      overlayColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.pressed))
+          return ink.withValues(alpha: .2);
+        if (states.contains(WidgetState.focused))
+          return ink.withValues(alpha: .16);
+        if (states.contains(WidgetState.hovered))
+          return ink.withValues(alpha: .09);
+        return Colors.transparent;
+      }),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,31 +162,37 @@ class _TitleBlock extends StatelessWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-            if (onViewWork != null)
+            if (onDiscussProject != null)
               FilledButton.icon(
+                onPressed: onDiscussProject,
+                style: _actionStyle(context, primary: true),
+                icon: const Icon(CupertinoIcons.arrow_up_right, size: 18),
+                label: const Text('Discuss a project'),
+              ),
+            if (onViewWork != null)
+              OutlinedButton.icon(
                 onPressed: onViewWork,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.textMain,
-                  foregroundColor: AppColors.background,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 15,
-                  ),
-                ),
+                style: _actionStyle(context, primary: false),
                 icon: const Icon(CupertinoIcons.arrow_down_right, size: 18),
                 label: const Text('View my work'),
               ),
-            OutlinedButton.icon(
-              onPressed: downloadResume,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textMain,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 15,
-                ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 16,
+          children: [
+            Link(
+              uri: Uri.https('copyflutter.com'),
+              target: LinkTarget.blank,
+              builder: (context, followLink) => TextButton(
+                onPressed: followLink,
+                child: const Text('See CopyFlutter live ↗'),
               ),
-              icon: const Icon(CupertinoIcons.arrow_down_to_line, size: 18),
-              label: const Text('Download résumé'),
+            ),
+            TextButton(
+              onPressed: downloadResume,
+              child: const Text('Download résumé'),
             ),
           ],
         ),

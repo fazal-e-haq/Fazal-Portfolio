@@ -21,7 +21,7 @@
       <h1>CutCount</h1>
       <p>Offline earnings tracking for barbers</p>
       <section><h2>The problem</h2><p>Barbers need a quick way to record each haircut and know what they earned, even without internet.</p></section>
-      <section><h2>What I built</h2><p>CutCount keeps the haircut log on-device and groups records into daily totals and history. Services and prices are set separately so the daily flow stays short.</p><p><strong>Stack:</strong> Flutter, Dart, Isar and Provider</p>
+      <section><h2>What I built</h2><p>CutCount keeps the haircut log on-device and groups records into daily totals and history. Services and prices are set separately so the daily flow stays short.</p><p><strong>Design decision:</strong> Recording a haircut stays separate from changing services and prices. The daily log can work without a connection instead of asking a barber to wait for a network request.</p><p><strong>Stack:</strong> Flutter, Dart, Isar and Provider</p>
         <figure class="frame phone"><img src="/assets/assets/Images/works/cutcount/cutcount-dashboard-ss.webp" alt="CutCount dashboard showing daily haircut counts and earnings" width="1080" height="1920" loading="lazy"></figure>
       </section>
       <a class="button primary" href="https://github.com/fazal-e-haq/CutCount">View the source on GitHub</a>

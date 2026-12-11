@@ -26,6 +26,13 @@ void main() {
       expect(controller.activeSectionIndex.value, 2);
       final title = find.text('Featured Projects');
       expect(tester.getTopLeft(title).dy, inInclusiveRange(0, 260));
+      controller.scrollToSection(0);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+      await tester.tap(find.text('Discuss a project').hitTestable());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(controller.activeSectionIndex.value, 3);
       expect(tester.takeException(), isNull);
     });
   }

@@ -93,3 +93,13 @@ test('Preview and live workflows build both web targets on the same pinned SDK',
     assert.match(workflow, /flutter build web --release --wasm --no-web-resources-cdn/);
   }
 });
+
+test('crawlable first screen links directly to contact and live proof', () => {
+  const homepage = fs.readFileSync('web/index.html', 'utf8');
+  assert.match(homepage, /<a class="button primary" href="\/#contact">Discuss a project<\/a>/);
+  assert.match(homepage, /<a href="https:\/\/copyflutter\.com\/">See CopyFlutter live/);
+  for (const slug of ['cutcount', 'copyflutter']) {
+    assert.match(fs.readFileSync('web/projects/' + slug + '.html', 'utf8'),
+      /<strong>Design decision:<\/strong>/);
+  }
+});
