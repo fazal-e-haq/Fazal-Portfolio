@@ -38,7 +38,7 @@ Feel free to reach out for freelance projects, mobile app development, or collab
 A handcrafted personal portfolio website with a unique **Pencil Sketch & Hand-Drawn Brutalism** paper theme (`#FDF0D5`), custom procedural ink outlines, and `Patrick Hand` handwriting typography.
 
 ### ⚡ Portfolio Tech Stack
-- **Framework:** Flutter Web (Dart 3+)
+- **Framework:** Flutter Web (3.50 / Dart 3.14)
 - **State Management:** GetX
 - **Theme:** Pencil Sketch & Hand-Drawn Brutalism (Zero digital shadows, organic double-pencil outlines)
 - **Hosting & Analytics:** Firebase Hosting and Google Analytics 4
@@ -67,7 +67,7 @@ flutter run -d chrome
 
 ## Validate before publishing
 
-Use Flutter 3.50.0 for the checked dependency lock. For the full routing
+Use Flutter 3.50.3 (Dart 3.14.3), the same SDK pinned in CI. For the full routing
 check, serve the release build with Firebase Hosting Emulator; a Flutter
 development server does not implement the Firebase routing configuration.
 
@@ -76,9 +76,16 @@ flutter pub get
 flutter analyze --no-fatal-infos
 flutter test
 node --test test/web_delivery_test.cjs
-flutter build web --release
+flutter build web --release --wasm --no-web-resources-cdn
 firebase emulators:start --only hosting
 ```
+
+This builds both WebAssembly (Skwasm) and JavaScript (CanvasKit). A
+supported Chromium-based browser uses WebAssembly by default; Flutter
+automatically serves the JavaScript build to unsupported browsers, and to
+Safari/Firefox with Flutter's default allowlist. Renderer assets are served
+from the portfolio's own origin. The current Hosting configuration does not
+enable cross-origin isolation, so Skwasm runs single-threaded.
 
 Check the home and both case studies, reload with JavaScript disabled, and
 confirm an unknown URL returns HTTP 404. A same-repository GitHub PR triggers

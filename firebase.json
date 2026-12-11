@@ -102,11 +102,11 @@
         ]
       },
       {
-        "source": "**/*.@(js|css|wasm)",
+        "source": "**/*.@(js|mjs|css|wasm)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
+            "value": "no-cache, must-revalidate"
           }
         ]
       },
@@ -168,56 +168,11 @@
         ]
       },
       {
-        "source": "portfolio.css",
+        "source": "**/*.wasm",
         "headers": [
           {
-            "key": "Cache-Control",
-            "value": "no-cache, must-revalidate"
-          }
-        ]
-      },
-      {
-        "source": "portfolio-loader.js",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache, must-revalidate"
-          }
-        ]
-      },
-      {
-        "source": "flutter_bootstrap.js",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache, must-revalidate"
-          }
-        ]
-      },
-      {
-        "source": "main.dart.js",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache, must-revalidate"
-          }
-        ]
-      },
-      {
-        "source": "main.dart.mjs",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache, must-revalidate"
-          }
-        ]
-      },
-      {
-        "source": "main.dart.wasm",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache, must-revalidate"
+            "key": "Content-Type",
+            "value": "application/wasm"
           }
         ]
       }

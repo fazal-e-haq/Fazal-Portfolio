@@ -4,9 +4,10 @@ publish_to: 'none'
 version: 2.0.0+1
 
 # ── SDK Constraint ──────────────────────────────────────────────────────────
-# Requires Dart 3.12+ (Flutter 3.44+) for latest language features.
+# Match the Flutter 3.50 WebAssembly toolchain used by Hosting CI.
 environment:
-  sdk: '>=3.12.0 <4.0.0'
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 
 # ── Dependencies ────────────────────────────────────────────────────────────
 dependencies:

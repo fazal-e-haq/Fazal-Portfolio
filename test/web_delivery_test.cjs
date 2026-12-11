@@ -72,3 +72,24 @@ test('Hosting does not rewrite missing paths to the homepage', () => {
   const missing = fs.readFileSync('web/404.html', 'utf8');
   assert.match(missing, /name="robots" content="noindex"/);
 });
+
+test('Hosting revalidates the unversioned release code and serves Wasm MIME', () => {
+  const { hosting } = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+  const code = hosting.headers.find((entry) => entry.source === '**/*.@(js|mjs|css|wasm)');
+  assert.equal(code?.headers.find(({ key }) => key === 'Cache-Control')?.value,
+    'no-cache, must-revalidate');
+  const wasm = hosting.headers.find((entry) => entry.source === '**/*.wasm');
+  assert.equal(wasm?.headers.find(({ key }) => key === 'Content-Type')?.value,
+    'application/wasm');
+});
+
+test('Preview and live workflows build both web targets on the same pinned SDK', () => {
+  const workflows = ['merge', 'pull-request'].map((event) =>
+    fs.readFileSync('.github/workflows/firebase-hosting-' + event + '.yml', 'utf8'));
+  const readPin = (workflow) => workflow.match(/flutter-version:\s*'([^']+)'/)?.[1];
+  assert.match(readPin(workflows[0]) ?? '', /^3\.50\.\d+$/);
+  assert.equal(readPin(workflows[0]), readPin(workflows[1]));
+  for (const workflow of workflows) {
+    assert.match(workflow, /flutter build web --release --wasm --no-web-resources-cdn/);
+  }
+});
