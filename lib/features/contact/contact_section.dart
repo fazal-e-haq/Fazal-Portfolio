@@ -147,12 +147,7 @@ class _LeftColumnGetInTouch extends StatelessWidget {
         const SizedBox(height: 10),
 
         // Hand-drawn sketch divider line
-        const SketchDivider(
-          width: 150,
-          height: 6,
-          strokeWidth: 2.2,
-          seed: 39,
-        ),
+        const SketchDivider(width: 150, height: 6, strokeWidth: 2.2, seed: 39),
         const SizedBox(height: 20),
 
         // Narrative copy
@@ -467,8 +462,8 @@ class _ContactFormCard extends StatelessWidget {
                     ),
                     text: Text(
                       contactController.isSending
-                          ? 'SENDING...'
-                          : 'SEND MESSAGE',
+                          ? 'OPENING…'
+                          : 'OPEN EMAIL DRAFT',
                       style: const TextStyle(
                         fontFamily: 'Patrick Hand',
                         fontSize: 16,
@@ -481,6 +476,19 @@ class _ContactFormCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Obx(
+            () => Semantics(
+              liveRegion: true,
+              child: Text(
+                contactController.launchError.value ?? 'Your email app opens a draft. Nothing is sent until you send it there.',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 15,
+                ),
+              ),
+            ),
           ),
         ],
       ),

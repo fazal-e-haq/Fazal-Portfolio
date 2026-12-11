@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
+
+import '../../core/constants/app_sizes.dart';
 import '../../services/analytics_service.dart';
 
 class ScrollCoordinatorController extends GetxController {
@@ -64,65 +67,40 @@ class ScrollCoordinatorController extends GetxController {
   }
 
   void scrollToSection(int index) {
+    final keys = _currentKeys;
     if (!scrollController.hasClients ||
+        keys == null ||
         index < 0 ||
-        _currentKeys == null ||
-        index >= _currentKeys!.length) {
+        index >= keys.length)
       return;
+    final position = scrollController.position;
+    if (!position.hasContentDimensions) return;
+
+    final sectionContext = keys[index].currentContext;
+    final media = sectionContext == null
+        ? null
+        : MediaQuery.maybeOf(sectionContext);
+    var offset = 0.0;
+    if (index != 0) {
+      final box = sectionContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) return;
+      final viewport = RenderAbstractViewport.maybeOf(box);
+      if (viewport == null) return;
+      final mobile =
+          (media?.size.width ?? box.size.width) < AppSizes.maxMobileWidth;
+      offset = (viewport.getOffsetToReveal(box, 0).offset - (mobile ? 20 : 112))
+          .clamp(position.minScrollExtent, position.maxScrollExtent);
     }
 
-    if (index == 0) {
+    if (media?.disableAnimations ?? false) {
+      scrollController.jumpTo(offset);
+    } else {
       scrollController.animateTo(
-        0.0,
-        duration: const Duration(milliseconds: 700),
+        offset,
+        duration: const Duration(milliseconds: 550),
         curve: Curves.easeInOutCubic,
       );
-      return;
     }
-
-    final context = _currentKeys![index].currentContext;
-    if (context != null) {
-      final box = context.findRenderObject() as RenderBox?;
-      if (box != null && box.hasSize) {
-        final Offset globalPos = box.localToGlobal(Offset.zero);
-        final double currentScrollOffset = scrollController.offset;
-
-        // On desktop/tablet, the floating AppBar takes ~96px.
-        // We ensure the section content starts safely below the AppBar (~116px from viewport top).
-        // On mobile, the AppBar is null (BottomNavBar is used), so provide a clean 20px top margin.
-        final mediaQuery = MediaQuery.maybeOf(context);
-        final bool isMobile = mediaQuery != null
-            ? mediaQuery.size.width < 800
-            : box.size.width < 800;
-        final double topAppBarOffset = isMobile ? 20.0 : 116.0;
-
-        final double targetOffset =
-            (currentScrollOffset + globalPos.dy - topAppBarOffset).clamp(
-          0.0,
-          scrollController.position.maxScrollExtent,
-        );
-
-        scrollController.animateTo(
-          targetOffset,
-          duration: const Duration(milliseconds: 700),
-          curve: Curves.easeInOutCubic,
-        );
-        return;
-      }
-    }
-
-    // Fallback
-    double targetOffset = 0;
-    final viewport = scrollController.position.viewportDimension;
-    if (index == 1) targetOffset = viewport * 1.5;
-    if (index == 2) targetOffset = viewport * 2.5;
-    if (index == 3) targetOffset = viewport * 3.5;
-
-    scrollController.animateTo(
-      targetOffset.clamp(0.0, scrollController.position.maxScrollExtent),
-      duration: const Duration(milliseconds: 700),
-      curve: Curves.easeInOutCubic,
-    );
   }
 
   @override

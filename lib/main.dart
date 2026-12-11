@@ -10,7 +10,6 @@ import 'features/app_shell/web_home_page.dart';
 import 'features/contact/contact_controller.dart';
 import 'features/project/project_controller.dart';
 import 'features/about/about_controller.dart';
-import 'features/introduction/introduction_controller.dart';
 import 'widgets/button/button_controller.dart';
 import 'widgets/inputs/textfield_controller.dart';
 
@@ -25,7 +24,6 @@ Future<void> main() async {
   Get.put(ProjectController());
   Get.put(TextFieldController());
   Get.put(AboutController());
-  Get.put(IntroductionController());
   Get.put(ButtonController());
 
   runApp(const MyPortfolio());
@@ -37,7 +35,7 @@ class MyPortfolio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'Fazal-e-Haq | Flutter Developer & Software Architect',
+      title: 'Fazal-e-Haq | Flutter Developer Portfolio',
       debugShowCheckedModeBanner: false,
       darkTheme: mainTheme,
       theme: mainTheme,

@@ -15,16 +15,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      
+          flutter-version: '3.50.3'
+
       - name: Install Dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
-      - name: Create stub firebase_options.dart
-        run: |
-          echo "import 'package:firebase_core/firebase_core.dart' show FirebaseOptions; class DefaultFirebaseOptions { static FirebaseOptions get currentPlatform => web; static const FirebaseOptions web = FirebaseOptions(apiKey: 'stub', appId: 'stub', messagingSenderId: 'stub', projectId: 'stub'); }" > lib/firebase_options.dart
+      - name: Check web delivery
+        run: node --test test/web_delivery_test.cjs
 
-      - name: Build Web
-        run: flutter build web --release
+      - name: Build WebAssembly with JavaScript fallback
+        run: flutter build web --release --wasm --no-web-resources-cdn
 
       - name: Deploy to Firebase
         uses: FirebaseExtended/action-hosting-deploy@v0

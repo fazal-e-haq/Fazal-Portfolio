@@ -38,17 +38,16 @@ Feel free to reach out for freelance projects, mobile app development, or collab
 A handcrafted personal portfolio website with a unique **Pencil Sketch & Hand-Drawn Brutalism** paper theme (`#FDF0D5`), custom procedural ink outlines, and `Patrick Hand` handwriting typography.
 
 ### ⚡ Portfolio Tech Stack
-- **Framework:** Flutter Web (Dart 3+)
+- **Framework:** Flutter Web (3.50 / Dart 3.14)
 - **State Management:** GetX
 - **Theme:** Pencil Sketch & Hand-Drawn Brutalism (Zero digital shadows, organic double-pencil outlines)
-- **Hosting & Analytics:** Firebase Hosting, Google Analytics 4, Firebase Web SDK
+- **Hosting & Analytics:** Firebase Hosting and Google Analytics 4
 
-### 📑 What's Inside
-- **Chalkboard Splash:** Authentic erased blackboard intro with chalk lettering and full-screen paper expansion (plays once per session via `sessionStorage`).
-- **Intro Section:** Hero introduction, profile illustration, and quick call-to-action buttons.
-- **About Section:** Background story, core values, and development metrics.
-- **Projects Section:** Interactive sketch cards showcasing flagship mobile and web applications.
-- **Contact Section:** Direct hand-drawn inquiry form with real-time field validation.
+### What's inside
+- A pencil-sketch hero that presents the offer and work links immediately.
+- Scroll-linked portrait and project motion with a reduced-motion path; the About illustration animates only on interaction.
+- A readable HTML homepage that stays available until Flutter paints. Project case studies work without JavaScript at `/projects/cutcount` and `/projects/copyflutter`.
+- Firebase Hosting clean URLs, a canonical sitemap and a real missing-page response. The contact form opens an email draft without clearing text.
 
 ---
 
@@ -65,6 +64,32 @@ flutter pub get
 # 3. Run on Chrome
 flutter run -d chrome
 ```
+
+## Validate before publishing
+
+Use Flutter 3.50.3 (Dart 3.14.3), the same SDK pinned in CI. For the full routing
+check, serve the release build with Firebase Hosting Emulator; a Flutter
+development server does not implement the Firebase routing configuration.
+
+```bash
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+node --test test/web_delivery_test.cjs
+flutter build web --release --wasm --no-web-resources-cdn
+firebase emulators:start --only hosting
+```
+
+This builds both WebAssembly (Skwasm) and JavaScript (CanvasKit). A
+supported Chromium-based browser uses WebAssembly by default; Flutter
+automatically serves the JavaScript build to unsupported browsers, and to
+Safari/Firefox with Flutter's default allowlist. Renderer assets are served
+from the portfolio's own origin. The current Hosting configuration does not
+enable cross-origin isolation, so Skwasm runs single-threaded.
+
+Check the home and both case studies, reload with JavaScript disabled, and
+confirm an unknown URL returns HTTP 404. A same-repository GitHub PR triggers
+a Firebase preview; pushing to `main` triggers live deployment.
 
 ---
 

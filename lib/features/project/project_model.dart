@@ -12,6 +12,7 @@ class ProjectModel {
   final List<String> tags;
   final String? codeUrl;
   final String? liveUrl;
+  final String? caseStudyPath;
 
   const ProjectModel({
     required this.id,
@@ -27,5 +28,6 @@ class ProjectModel {
     this.tags = const [],
     this.codeUrl,
     this.liveUrl,
+    this.caseStudyPath,
   });
 }

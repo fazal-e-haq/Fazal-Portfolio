@@ -273,9 +273,7 @@ class _RibbonWireChip extends StatelessWidget {
         CustomPaint(
           painter: _SketchRibbonTagPainter(seed: seed),
           child: Container(
-            constraints: BoxConstraints(
-              maxWidth: isMobile ? 310.0 : 440.0,
-            ),
+            constraints: BoxConstraints(maxWidth: isMobile ? 310.0 : 440.0),
             padding: EdgeInsets.symmetric(
               horizontal: isMobile ? 18 : 24,
               vertical: isMobile ? 8 : 10,
@@ -588,8 +586,8 @@ class _NeuralNetworkSectionState extends State<_NeuralNetworkSection>
     super.initState();
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 6000), // Calm, soothing, slow tempo
-    )..repeat();
+      duration: const Duration(milliseconds: 1350),
+    );
   }
 
   @override
@@ -629,7 +627,7 @@ class _NeuralNetworkSectionState extends State<_NeuralNetworkSection>
         final double screenW = constraints.maxWidth;
         final bool isCompact = screenW < 768;
         final double graphHeight = isCompact ? 530.0 : 510.0;
-        final double effectiveW = math.max(screenW, 340.0);
+        final double effectiveW = screenW;
 
         return SizedBox(
           height: graphHeight,
@@ -656,8 +654,9 @@ class _NeuralNetworkSectionState extends State<_NeuralNetworkSection>
 
                   // Interactive Nodes with gentle floating breathing motion & spring hover
                   ..._nodes.map((node) {
-                    final double safeX =
-                        isCompact ? (0.13 + node.x * 0.74) : node.x;
+                    final double safeX = isCompact
+                        ? (0.13 + node.x * 0.74)
+                        : node.x;
                     final double nodeX = safeX * effectiveW;
                     final double nodeY = node.y * graphHeight;
                     final bool isHovered = _hoveredNodeId == node.id;
@@ -665,17 +664,26 @@ class _NeuralNetworkSectionState extends State<_NeuralNetworkSection>
                         _hoveredNodeId != null &&
                         _edges.any(
                           (e) =>
-                              (e.fromId == _hoveredNodeId && e.toId == node.id) ||
+                              (e.fromId == _hoveredNodeId &&
+                                  e.toId == node.id) ||
                               (e.toId == _hoveredNodeId && e.fromId == node.id),
                         );
 
                     // Organic subtle floating breathing offset - very calm and slow
                     final double floatY = isHovered
                         ? 0.0
-                        : math.sin((animVal * 2.0 * math.pi) + (node.id.hashCode.abs() % 10)) * (isCompact ? 1.8 : 2.5);
+                        : math.sin(
+                                (animVal * 2.0 * math.pi) +
+                                    (node.id.hashCode.abs() % 10),
+                              ) *
+                              (isCompact ? 1.8 : 2.5);
                     final double floatX = isHovered
                         ? 0.0
-                        : math.cos((animVal * 2.0 * math.pi) + (node.id.hashCode.abs() % 7)) * (isCompact ? 1.2 : 1.5);
+                        : math.cos(
+                                (animVal * 2.0 * math.pi) +
+                                    (node.id.hashCode.abs() % 7),
+                              ) *
+                              (isCompact ? 1.2 : 1.5);
 
                     return Positioned(
                       left: nodeX + floatX,
@@ -691,6 +699,12 @@ class _NeuralNetworkSectionState extends State<_NeuralNetworkSection>
                             setState(() {
                               _hoveredNodeId = hovering ? node.id : null;
                             });
+                            if (hovering &&
+                                !MediaQuery.disableAnimationsOf(context)) {
+                              _pulseController.forward(from: 0);
+                            } else if (!hovering) {
+                              _pulseController.stop();
+                            }
                           },
                         ),
                       ),
@@ -786,7 +800,12 @@ class _AdvancedSynapticPainter extends CustomPainter {
             math.sin(i * 2.1 + pulseProgress * 2 * math.pi) * 1.6;
         final Path companionPath = Path()
           ..moveTo(p1.dx, p1.dy + wobbleY * 0.5)
-          ..quadraticBezierTo(midX, midY + wobbleY, p2.dx, p2.dy + wobbleY * 0.5);
+          ..quadraticBezierTo(
+            midX,
+            midY + wobbleY,
+            p2.dx,
+            p2.dy + wobbleY * 0.5,
+          );
         final Paint companionPaint = Paint()
           ..color = AppColors.primary.withValues(alpha: 0.40)
           ..strokeWidth = 1.0
@@ -842,16 +861,21 @@ class _AdvancedSynapticPainter extends CustomPainter {
           final double clamped = progress.clamp(0.0, 1.0);
           final double invT = 1.0 - clamped;
           final double x =
-              invT * invT * p1.dx + 2 * invT * clamped * midX + clamped * clamped * p2.dx;
+              invT * invT * p1.dx +
+              2 * invT * clamped * midX +
+              clamped * clamped * p2.dx;
           final double y =
-              invT * invT * p1.dy + 2 * invT * clamped * midY + clamped * clamped * p2.dy;
+              invT * invT * p1.dy +
+              2 * invT * clamped * midY +
+              clamped * clamped * p2.dy;
           return Offset(x, y);
         }
 
         // Draw 3 comet tail particles trailing behind the pulse
         final double cometRadius = isConnectedToHovered ? 3.6 : 2.4;
-        final Color baseColor =
-            isConnectedToHovered ? AppColors.primary : AppColors.textMain;
+        final Color baseColor = isConnectedToHovered
+            ? AppColors.primary
+            : AppColors.textMain;
 
         const tailOffsets = [0.024, 0.048, 0.072];
         const tailAlphas = [0.45, 0.28, 0.14];
@@ -886,7 +910,9 @@ class _AdvancedSynapticPainter extends CustomPainter {
         // Active ripple ring around the signal when connected
         if (isConnectedToHovered) {
           final double rippleRadius =
-              cometRadius + 2.0 + math.sin((pulseProgress * 6 * math.pi) + i) * 1.4;
+              cometRadius +
+              2.0 +
+              math.sin((pulseProgress * 6 * math.pi) + i) * 1.4;
           final Paint ripplePaint = Paint()
             ..color = AppColors.primary.withValues(alpha: 0.35)
             ..strokeWidth = 1.0
@@ -1005,8 +1031,7 @@ class _CoolNeuralNode extends StatelessWidget {
                         fontSize: isMobile
                             ? (isLongLabel ? 12.0 : (isCore ? 14.5 : 13.0))
                             : (isCore ? 18.0 : 16.0),
-                        fontWeight:
-                            isCore ? FontWeight.w900 : FontWeight.w800,
+                        fontWeight: isCore ? FontWeight.w900 : FontWeight.w800,
                         color: AppColors.textMain,
                         letterSpacing: isLongLabel ? 0.2 : 0.5,
                         height: 1.0,
@@ -1112,7 +1137,11 @@ class _WindingRoadmapSection extends StatelessWidget {
               // 1. Winding S-Curved Dashed Pencil Road flowing smoothly in center (NO points, NO overflow)
               Positioned.fill(
                 child: CustomPaint(
-                  painter: _WindingRoadmapPainter(itemCount: _milestones.length, itemHeight: itemHeight, isMobile: false),
+                  painter: _WindingRoadmapPainter(
+                    itemCount: _milestones.length,
+                    itemHeight: itemHeight,
+                    isMobile: false,
+                  ),
                 ),
               ),
 
@@ -1183,7 +1212,11 @@ class _WindingRoadmapSection extends StatelessWidget {
               // Mobile winding dashed curve along left margin (NO points, NO overflow)
               Positioned.fill(
                 child: CustomPaint(
-                  painter: _WindingRoadmapPainter(itemCount: _milestones.length, itemHeight: itemHeight, isMobile: true),
+                  painter: _WindingRoadmapPainter(
+                    itemCount: _milestones.length,
+                    itemHeight: itemHeight,
+                    isMobile: true,
+                  ),
                 ),
               ),
 
@@ -1293,7 +1326,13 @@ class _WindingRoadmapPainter extends CustomPainter {
     }
   }
 
-  void _drawDashed(Canvas canvas, Path path, Paint paint, double dash, double space) {
+  void _drawDashed(
+    Canvas canvas,
+    Path path,
+    Paint paint,
+    double dash,
+    double space,
+  ) {
     for (final PathMetric metric in path.computeMetrics()) {
       double d = 0.0;
       while (d < metric.length) {
@@ -1324,8 +1363,9 @@ class _MilestoneStaticContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crossAlign =
-        alignRight ? CrossAxisAlignment.end : CrossAxisAlignment.start;
+    final crossAlign = alignRight
+        ? CrossAxisAlignment.end
+        : CrossAxisAlignment.start;
     final textAlign = alignRight ? TextAlign.right : TextAlign.left;
 
     return Column(

@@ -1,654 +1,73 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr" itemscope itemtype="https://schema.org/WebSite">
-
+<!doctype html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
   <base href="$FLUTTER_BASE_HREF">
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Google Analytics & Firebase Analytics SDK                      -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CPYQRHSMVQ"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-CPYQRHSMVQ', {
-      send_page_view: true,
-      cookie_flags: 'SameSite=None;Secure'
-    });
-
-    // Universal portfolio analytics event dispatcher
-    window.logPortfolioEvent = function(eventName, eventParams) {
-      try {
-        let params = eventParams || {};
-        if (typeof params === 'string') {
-          try { params = JSON.parse(params); } catch (_) {}
-        }
-        if (typeof gtag === 'function') {
-          gtag('event', eventName, params);
-        }
-        if (window.firebaseLogEvent && window.firebaseAnalytics) {
-          window.firebaseLogEvent(window.firebaseAnalytics, eventName, params);
-        }
-      } catch (err) {
-        console.warn('Analytics event dispatch failed:', err);
-      }
-    };
-  </script>
-
-  <!-- Firebase App & Firebase Analytics Web SDK (Modular) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAdu1XaoMrByYCkeCq0LbnLj8L0Np_qwGQ",
-      authDomain: "fazal-portfolio.firebaseapp.com",
-      projectId: "fazal-portfolio",
-      storageBucket: "fazal-portfolio.firebasestorage.app",
-      messagingSenderId: "530242683081",
-      appId: "1:530242683081:web:c4c1bb2c8bb73f3ea84d18",
-      measurementId: "G-CPYQRHSMVQ"
-    };
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      const analytics = getAnalytics(app);
-      window.firebaseAnalytics = analytics;
-      window.firebaseLogEvent = logEvent;
-
-      logEvent(analytics, 'page_view', {
-        page_title: document.title,
-        page_location: window.location.href,
-        page_path: window.location.pathname
-      });
-    } catch (e) {
-      console.warn('Firebase Analytics initialization error:', e);
-    }
-  </script>
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Core Meta Tags                                                -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="google-site-verification" content="-ZxbQ_OvOUxj9m0QgZCQi4_bsBwGWmIC9cksnRqR0Gw" />
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Primary SEO Meta Tags                                         -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <title>Fazal-e-Haq (Fazal) | Flutter Developer &amp; Software Architect Portfolio</title>
-
-  <meta name="description"
-        content="Official portfolio of Fazal-e-Haq (Fazal) — Professional Flutter Developer, Software Architect &amp; Freelancer from Pakistan. Explore CutCount, CopyFlutter, mobile/web apps &amp; hire on Freelancer.com.">
-  <meta name="author" content="Fazal-e-Haq">
-  <meta name="keywords"
-        content="Fazal, Fazal-e-Haq, Fazal e Haq, Fazal Haq, FazalehaqDev, Fazal portfolio, Fazal-e-Haq portfolio, Fazal Flutter developer, Fazal freelancer, Flutter developer Pakistan, Software Architect, Flutter web, CutCount, CopyFlutter, Hire Flutter developer, Freelancer Fazal">
-  <meta name="theme-color" content="#FDF0D5">
-  <meta name="color-scheme" content="light">
-
-  <!-- Robots / Indexing -->
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <meta name="bingbot" content="index, follow">
-
-  <!-- Geo & Language -->
-  <meta name="language" content="English">
-  <meta name="geo.region" content="PK">
-  <meta name="geo.placename" content="Pakistan">
-  <meta http-equiv="content-language" content="en">
-
-  <!-- Revisit -->
-  <meta name="revisit-after" content="7 days">
-  <meta name="rating" content="general">
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- PWA Meta Tags                                                 -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Fazal-e-Haq">
-  <meta name="application-name" content="Fazal-e-Haq Portfolio">
-  <meta name="msapplication-TileColor" content="#FDF0D5">
-  <meta name="msapplication-TileImage" content="icons/Icon-192.png">
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Canonical, Alternates & AI/LLM Documentation Link             -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="-ZxbQ_OvOUxj9m0QgZCQi4_bsBwGWmIC9cksnRqR0Gw">
+  <title>Fazal-e-Haq | Flutter Developer Portfolio</title>
+  <meta name="description" content="Fazal-e-Haq turns Figma designs into Flutter apps for mobile and web. Explore CutCount and CopyFlutter, or discuss your mobile or web app project.">
+  <meta name="theme-color" content="#fdf0d5">
+  <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://fazal-portfolio.web.app/">
-    <link rel="alternate" type="text/markdown" title="LLM Documentation" href="llms.txt">
-  <link rel="alternate" type="text/markdown" title="LLM Full Documentation" href="llms-full.txt">
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Favicons & Icons                                              -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Open Graph (Facebook, LinkedIn, WhatsApp, Telegram)           -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
+  <link rel="icon" href="/favicon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/portfolio.css">
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="Fazal-e-Haq Portfolio">
-  <meta property="og:title" content="Fazal-e-Haq (Fazal) | Flutter Developer &amp; Software Architect Portfolio">
-  <meta property="og:description"
-        content="Official portfolio of Fazal-e-Haq (Fazal) — Flutter Developer, Software Architect &amp; Freelancer from Pakistan. Explore CutCount, CopyFlutter, and hire on Freelancer.com.">
+  <meta property="og:title" content="Fazal-e-Haq | Flutter Developer Portfolio">
+  <meta property="og:description" content="From Figma to Flutter. See the thinking and code behind CutCount and CopyFlutter.">
   <meta property="og:url" content="https://fazal-portfolio.web.app/">
   <meta property="og:image" content="https://fazal-portfolio.web.app/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:alt" content="Fazal-e-Haq — Flutter Developer &amp; Software Architect">
-  <meta property="og:locale" content="en_US">
-  <meta property="profile:first_name" content="Fazal">
-  <meta property="profile:last_name" content="e-Haq">
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Twitter / X Card                                              -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
+  <meta property="og:image:alt" content="Fazal-e-Haq Flutter portfolio">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Fazal-e-Haq (Fazal) | Flutter Developer &amp; Software Architect Portfolio">
-  <meta name="twitter:description"
-        content="Official portfolio of Fazal-e-Haq (Fazal) — Flutter Developer, Software Architect &amp; Freelancer from Pakistan. Explore CutCount, CopyFlutter, and hire on Freelancer.com.">
-  <meta name="twitter:image" content="https://fazal-portfolio.web.app/og-image.png">
-  <meta name="twitter:image:alt" content="Fazal-e-Haq Portfolio">
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Preconnect & Asset Preload (Performance)                      -->
-  <!-- Flutter web serves bundled assets under "assets/assets/...".  -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://www.googletagmanager.com">
-
-  <link rel="preload" href="assets/assets/fonts/patrick-hand/PatrickHand-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/assets/Images/my-image/my-pic.webp" as="image" type="image/webp">
-
-  <!-- Web font for the HTML splash & crawlable fallback content -->
-  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- JSON-LD Structured Data (Schema.org Rich Snippets)             -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-
-  <!-- Person Schema -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Fazal-e-Haq",
-    "alternateName": ["Fazal", "Fazal-e-Haq", "FazalehaqDev", "Fazal e Haq", "Fazal Haq"],
-    "url": "https://fazal-portfolio.web.app",
-    "image": "https://fazal-portfolio.web.app/assets/Images/my-image/my-pic.webp",
-    "jobTitle": ["Flutter Developer", "Software Architect", "Software Architect", "Freelance Software Engineer"],
-    "description": "Professional Flutter Developer, Software Architect, and Freelancer building high-performance cross-platform mobile and web applications with clean architecture and hand-drawn brutalist design.",
-    "knowsAbout": [
-      "Flutter", "Dart", "Mobile App Development", "Software Architecture", "Clean Architecture",
-      "Cross-Platform Development", "Firebase", "GetX", "Figma",
-      "REST APIs", "Clean Architecture", "Isar DB", "SQLite", "Git & CI/CD",
-      "Freelance Software Development", "Responsive Web Design"
-    ],
-    "sameAs": [
-      "https://github.com/fazal-e-haq",
-      "https://www.linkedin.com/in/fazal-e-haq3",
-      "https://www.instagram.com/fazalehaq.dev/",
-      "https://www.freelancer.com/u/FazalehaqDev"
-    ],
-    "hasOccupation": {
-      "@type": "Occupation",
-      "name": "Freelance Flutter Developer & Software Architect",
-      "occupationLocation": {
-        "@type": "Country",
-        "name": "Pakistan"
-      },
-      "skills": "Flutter, Dart, Firebase, Software Architecture, Cross-Platform Mobile & Web Development"
-    },
-    "makesOffer": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Cross-Platform Mobile App Development",
-          "description": "Custom iOS and Android application engineering with 60-120fps performance using Flutter and Dart."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Flutter Web Development",
-          "description": "Responsive, fast single-page web applications and PWAs optimized for SEO and modern browsers."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Software Architecture & Prototyping",
-          "description": "User experience workflows, high-fidelity Figma prototypes, and custom hand-drawn brutalist design systems."
-        }
-      }
-    ],
-    "email": "mailto:fazalehaq37405@gmail.com",
-    "nationality": {
-      "@type": "Country",
-      "name": "Pakistan"
-    }
-  }
-  </script>
-
-  <!-- FAQPage Schema (for Google Rich Answers & AI Search Engines) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Who is Fazal (Fazal-e-Haq)?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Fazal-e-Haq (also known as Fazal or FazalehaqDev) is a professional Flutter Developer and Software Architect from Pakistan specializing in high-performance cross-platform mobile apps (Android and iOS), responsive Flutter Web applications, and tactile Hand-Drawn Brutalism interfaces."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How can I hire Fazal as a freelance Flutter developer?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "You can hire Fazal directly on Freelancer.com via his official profile at https://www.freelancer.com/u/FazalehaqDev or contact him by email at fazalehaq37405@gmail.com. He is open for fixed-price contracts, hourly freelance projects, and remote development roles with under 24-hour response time."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What flagship applications has Fazal developed?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Fazal has built flagship applications including CutCount (an offline barber tracking and earnings management app built with Flutter and Isar DB) and CopyFlutter (an open-source Flutter UI component and template library available live at https://copyflutter.com)."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What technical skills does Fazal specialize in?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Fazal specializes in Flutter, Dart, Firebase, GetX, Provider, Clean Architecture, REST APIs, Isar DB, SQLite, Figma, responsive web layouts, custom canvas shaders, and WebAssembly."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Where can I view Fazal's resume and portfolio?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "You can explore Fazal's official portfolio live at https://fazal-portfolio.web.app/ and download his official resume PDF at https://fazal-portfolio.web.app/Fazal-Resume.pdf."
-        }
-      }
-    ]
-  }
-  </script>
-
-  <!-- WebSite Schema (for Google Sitelinks) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Fazal-e-Haq Portfolio",
-    "alternateName": ["Fazal Portfolio", "Fazal-e-Haq Portfolio", "FazalehaqDev Portfolio", "Fazal Developer"],
-    "url": "https://fazal-portfolio.web.app",
-    "description": "Official portfolio of Fazal-e-Haq (Fazal) — Flutter Developer, Software Architect & Freelancer",
-    "publisher": {
-      "@type": "Person",
-      "name": "Fazal-e-Haq"
-    },
-    "inLanguage": "en"
-  }
-  </script>
-
-  <!-- ProfilePage Schema -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    "mainEntity": {
-      "@type": "Person",
-      "name": "Fazal-e-Haq",
-      "jobTitle": "Flutter Developer & Software Architect",
-      "url": "https://fazal-portfolio.web.app"
-    },
-    "dateCreated": "2024-01-01",
-    "dateModified": "2026-10-21",
-    "breadcrumb": {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://fazal-portfolio.web.app/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "About",
-          "item": "https://fazal-portfolio.web.app/about"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": "Projects",
-          "item": "https://fazal-portfolio.web.app/works"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
-          "name": "Contact",
-          "item": "https://fazal-portfolio.web.app/contact"
-        }
-      ]
-    }
-  }
-  </script>
-
-  <!-- Featured Works (SoftwareApplication ItemList Schema) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Featured Projects by Fazal-e-Haq",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "item": {
-          "@type": "SoftwareApplication",
-          "name": "CutCount",
-          "operatingSystem": "Android, iOS",
-          "applicationCategory": "BusinessApplication",
-          "description": "Local barber tracking and earnings calculator application that securely logs daily haircut counts and computes revenue offline with zero internet required.",
-          "author": {
-            "@type": "Person",
-            "name": "Fazal-e-Haq"
-          },
-          "url": "https://github.com/fazal-e-haq/CutCount.git"
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "item": {
-          "@type": "SoftwareApplication",
-          "name": "CopyFlutter",
-          "operatingSystem": "Web, Android, iOS",
-          "applicationCategory": "DeveloperApplication",
-          "description": "Curated open-source Flutter UI component and template library providing responsive, production-ready widgets and interactive controls to accelerate Flutter development.",
-          "author": {
-            "@type": "Person",
-            "name": "Fazal-e-Haq"
-          },
-          "url": "https://copyflutter.com"
-        }
-      }
-    ]
-  }
-  </script>
-
-  <!-- SiteNavigationElement Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "SiteNavigationElement",
-        "name": "Introduction",
-        "url": "https://fazal-portfolio.web.app/#intro",
-        "description": "Introduction and overview of Fazal-e-Haq, Flutter Developer & Software Architect"
-      },
-      {
-        "@type": "SiteNavigationElement",
-        "name": "About",
-        "url": "https://fazal-portfolio.web.app/#about",
-        "description": "Journey, technical skills, and milestones of Fazal-e-Haq"
-      },
-      {
-        "@type": "SiteNavigationElement",
-        "name": "Projects",
-        "url": "https://fazal-portfolio.web.app/#works",
-        "description": "Selected Flutter applications, Play Store projects, and design systems"
-      },
-      {
-        "@type": "SiteNavigationElement",
-        "name": "Contact",
-        "url": "https://fazal-portfolio.web.app/#contact",
-        "description": "Get in touch with Fazal-e-Haq for freelance, contract, or full-time opportunities"
-      }
+      {"@type":"WebSite","@id":"https://fazal-portfolio.web.app/#site","url":"https://fazal-portfolio.web.app/","name":"Fazal-e-Haq Portfolio"},
+      {"@type":"ProfilePage","url":"https://fazal-portfolio.web.app/","isPartOf":{"@id":"https://fazal-portfolio.web.app/#site"},"mainEntity":{"@id":"https://fazal-portfolio.web.app/#fazal"}},
+      {"@type":"Person","@id":"https://fazal-portfolio.web.app/#fazal","name":"Fazal-e-Haq","url":"https://fazal-portfolio.web.app/","jobTitle":"Flutter Developer","image":"https://fazal-portfolio.web.app/assets/assets/Images/my-image/my-pic.webp","sameAs":["https://github.com/fazal-e-haq","https://www.linkedin.com/in/fazal-e-haq3"],"knowsAbout":["Flutter","Dart","Figma","Firebase"]}
     ]
   }
   </script>
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Splash Screen Stylesheet (Hand-Drawn Charcoal Pencil Sketch)   -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <link rel="stylesheet" href="splash.css?v=chalk-rough-v3">
-
-  <!-- Instant session-check to prevent splash flash on page reload -->
-  <script>
-    try {
-      if (new URLSearchParams(window.location.search).get("splash") !== "true" && sessionStorage.getItem("splashShown") === "true") {
-        document.documentElement.classList.add("splash-already-shown");
-      }
-    } catch (_) {}
-  </script>
-
-  <style>
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden !important;
-      background-color: #fdf0d5; /* Sketchbook Warm Paper */
-    }
-
-    /* ── SEO Fallback Content (Crawlable Semantic HTML) ── */
-    #seo-content {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      padding: 40px 24px;
-      box-sizing: border-box;
-      background-color: #fdf0d5;
-      color: #1a1a1a;
-      font-family: 'Patrick Hand', cursive, sans-serif;
-      z-index: 1;
-      overflow: auto;
-      max-height: 100vh;
-    }
-    #seo-content h1 { color: #000000; font-size: 2.8em; margin-bottom: 6px; font-weight: 900; }
-    #seo-content h2 { color: #000000; font-size: 1.8em; margin-top: 1.8em; border-bottom: 2px solid rgba(0,0,0,0.8); padding-bottom: 6px; font-weight: 900; }
-    #seo-content h3 { color: #222222; font-size: 1.3em; margin-top: 1em; font-weight: 800; }
-    #seo-content p { line-height: 1.6; color: rgba(0,0,0,0.82); font-size: 1.1em; max-width: 780px; }
-    #seo-content a { color: #000000; font-weight: 700; text-decoration: underline; }
-    #seo-content ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-    #seo-content ul li { background: rgba(0,0,0,0.06); border: 1.5px solid rgba(0,0,0,0.7); padding: 6px 14px; border-radius: 12px; font-size: 0.95em; color: #111; font-weight: 600; }
-    #seo-content nav a { margin-right: 20px; font-size: 1.15em; font-weight: 700; }
-    #seo-content .social-links { margin-top: 16px; }
-    #seo-content .social-links a { margin-right: 16px; padding: 8px 16px; border: 1.8px solid #000; border-radius: 10px; display: inline-block; margin-bottom: 8px; text-decoration: none; }
-
-
-
-    /* Hide scrollbar */
-    *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-    body { -ms-overflow-style: none !important; scrollbar-width: none !important; }
-  </style>
 </head>
-
 <body>
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Semantic Crawlable Content (Indexed by Google, Bing & AI Bots) -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <div id="seo-content" aria-hidden="false" role="region" aria-label="Fazal-e-Haq Portfolio Overview">
-
-    <header>
-      <nav aria-label="Main navigation">
-        <a href="#intro" title="Introduction">Intro</a>
-        <a href="#about" title="About Fazal-e-Haq">About</a>
-        <a href="#works" title="Projects &amp; Works">Works</a>
-        <a href="#contact" title="Contact Fazal-e-Haq">Contact</a>
-        <a href="Fazal-Resume.pdf" title="Download Fazal-e-Haq Resume PDF">Resume</a>
-      </nav>
-    </header>
-
-    <main>
-      <!-- Hero / Introduction -->
-      <section id="intro" aria-label="Introduction">
-        <h1>Fazal-e-Haq (Fazal)</h1>
-        <h2>Flutter Developer, Software Architect &amp; Freelancer</h2>
-        <p>I build digital products that solve real problems. A passionate Flutter Developer, Software Architect, and Freelancer dedicated to creating beautiful, high-performance cross-platform mobile and web applications with clean code, responsive layouts, and thoughtful interactions.</p>
-        <p>
-          <a href="Fazal-Resume.pdf" title="Download Fazal-e-Haq's Resume">📄 Download My Resume</a> &nbsp;|&nbsp;
-          <a href="https://www.freelancer.com/u/FazalehaqDev" target="_blank" rel="noopener noreferrer" title="Hire Fazal on Freelancer.com">💼 Hire Me on Freelancer.com</a>
-        </p>
+  <div id="portfolio-html" class="sheet">
+    <header><nav aria-label="Portfolio"><a class="mark" href="/">Fazal-e-Haq</a><a href="/#about">About</a><a href="/#works">Work</a><a href="/#contact">Contact</a></nav></header>
+    <main id="intro">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">01 / Fazal-e-Haq · Flutter developer</p>
+          <h1>From Figma<br>to Flutter.</h1>
+          <p>I turn designs into responsive mobile and web apps, from the first prototype to a working product.</p>
+          <div class="actions"><a class="button primary" href="/#contact">Discuss a project</a><a class="button" href="/#works">View my work</a></div>
+          <div class="actions hero-proof"><a href="https://copyflutter.com/">See CopyFlutter live ↗</a><a href="/Fazal-Resume.pdf">Download résumé</a></div>
+        </div>
+        <figure class="frame portrait"><img alt="Pencil portrait of Fazal-e-Haq" src="/assets/assets/Images/my-image/my-pic.webp" width="1100" height="901" fetchpriority="high"></figure>
+      </div>
+      <section id="about">
+        <p class="eyebrow">About</p>
+        <h2>Flutter developer in Pakistan</h2>
+        <p>I work with Flutter, Dart, Figma and Firebase. My projects include offline mobile workflows and responsive web interfaces.</p>
       </section>
-
-      <!-- About -->
-      <section id="about" aria-label="About Fazal-e-Haq">
-        <h2>About Me — The Story &amp; Craft</h2>
-        <p>As a Flutter developer, I craft mobile and web experiences that combine smooth 60–120fps performance with expressive, tactile hand-drawn design. I transform concepts into scalable applications with clean architecture, responsive layouts, and thoughtful micro-interactions.</p>
-        <p>Beyond engineering, I work as a Product &amp; Software Architect—shaping raw ideas into meaningful, human-centered visual stories that connect naturally with users on every screen.</p>
-
-        <h3>Technical Arsenal</h3>
-        <ul>
-          <li>Flutter</li>
-          <li>Dart</li>
-          <li>Firebase</li>
-          <li>GetX State Management</li>
-          <li>Software Architecture</li>
-          <li>Figma</li>
-          <li>REST APIs</li>
-          <li>Clean Architecture</li>
-          <li>Isar DB &amp; SQLite</li>
-          <li>Git &amp; CI/CD</li>
-          <li>Responsive Web Design</li>
-          <li>Cross-Platform Development</li>
-        </ul>
-
-        <h3>Freelance Services &amp; Capabilities</h3>
-        <ul>
-          <li>Cross-Platform Mobile App Development (Android &amp; iOS)</li>
-          <li>Web Application Development (Flutter Web &amp; PWAs)</li>
-          <li>Software Architecture, Clean Architecture &amp; System Prototyping</li>
-          <li>Cross-Platform Architecture &amp; State Management</li>
-          <li>Performance Tuning &amp; Jank Elimination</li>
-        </ul>
-
-        <h3>Milestones &amp; Experience</h3>
-        <p><strong>1+ Year Experience</strong> in dedicated Flutter engineering and software craftsmanship.</p>
-        <p><strong>2+ Completed Flagship Projects</strong> delivered with clean code and high user satisfaction.</p>
-        <p>Status: <strong>Available for hire on <a href="https://www.freelancer.com/u/FazalehaqDev" target="_blank" rel="noopener noreferrer">Freelancer.com</a>, freelance contracts &amp; remote roles.</strong></p>
-      </section>
-
-      <!-- Projects -->
-      <section id="works" aria-label="Projects and Works">
-        <h2>Featured Projects &amp; Selected Works</h2>
-        <p>A curated selection of products showcasing Flutter development, Play Store layouts, and hand-drawn brutalist design.</p>
-
-        <article>
-          <h3>1. CutCount — Local Barber Tracking &amp; Earnings App</h3>
-          <p>A local, private mobile application designed for barbers to safely track daily haircut counts and automatically calculate total earnings with zero internet required.</p>
-          <p><strong>Tech Stack:</strong> Flutter, Dart, Isar DB, Provider</p>
-          <p><a href="https://github.com/fazal-e-haq/CutCount.git" target="_blank" rel="noopener noreferrer">View CutCount on GitHub</a></p>
-        </article>
-
-        <article>
-          <h3>2. CopyFlutter — Open-Source Flutter UI Component &amp; Template Library</h3>
-          <p>A curated library of responsive, copy-paste Flutter UI components, interactive widgets, buttons, loaders, and templates built to supercharge developer workflows.</p>
-          <p><strong>Tech Stack:</strong> Flutter Web, Firebase, GetX, Dart</p>
-          <p><a href="https://copyflutter.com" target="_blank" rel="noopener noreferrer">Explore CopyFlutter Live</a></p>
-        </article>
-      </section>
-
-      <!-- Freelance & Hire Me -->
-      <section id="freelance" aria-label="Hire Fazal as a Freelancer">
-        <h2>Hire Fazal as a Freelancer</h2>
-        <p>Looking for a reliable Flutter developer or Software Architect for your next startup, MVP, or enterprise app? You can hire me directly through my verified profile on Freelancer.com:</p>
-        <p>💼 <a href="https://www.freelancer.com/u/FazalehaqDev" target="_blank" rel="noopener noreferrer"><strong>https://www.freelancer.com/u/FazalehaqDev</strong></a></p>
-        <p>I offer competitive hourly and fixed-price milestones, rapid agile delivery, and open daily communication.</p>
-      </section>
-
-      <!-- FAQ Section for AI Search Bots -->
-      <section id="faq" aria-label="Frequently Asked Questions about Fazal">
-        <h2>Frequently Asked Questions (FAQ)</h2>
-        <dl>
-          <dt><strong>Who is Fazal (Fazal-e-Haq)?</strong></dt>
-          <dd>Fazal-e-Haq (also known as Fazal or FazalehaqDev) is a professional Flutter Developer, Software Architect, and Freelancer from Pakistan specializing in high-performance cross-platform mobile apps (Android and iOS) and responsive Flutter Web applications.</dd>
-
-          <dt><strong>How can I hire Fazal for a project?</strong></dt>
-          <dd>You can hire Fazal directly via Freelancer.com at <a href="https://www.freelancer.com/u/FazalehaqDev">https://www.freelancer.com/u/FazalehaqDev</a> or reach out via email at <a href="mailto:fazalehaq37405@gmail.com">fazalehaq37405@gmail.com</a>.</dd>
-
-          <dt><strong>What apps has Fazal developed?</strong></dt>
-          <dd>Fazal has built CutCount (an offline barber tracking & earnings app) and CopyFlutter (an open-source Flutter UI component library available at <a href="https://copyflutter.com">https://copyflutter.com</a>).</dd>
-
-          <dt><strong>What technologies does Fazal use?</strong></dt>
-          <dd>Flutter, Dart, Firebase, GetX, Provider, Isar DB, SQLite, Figma, REST APIs, and Clean Architecture.</dd>
-        </dl>
-      </section>
-
-      <!-- Contact -->
-      <section id="contact" aria-label="Contact Fazal-e-Haq">
-        <h2>Let's Build Something Together</h2>
-        <p>Have an idea? I'd love to help you bring it to life. Drop a message and I'll get back to you within 24 hours.</p>
-        <p>📧 Email: <a href="mailto:fazalehaq37405@gmail.com" title="Email Fazal-e-Haq">fazalehaq37405@gmail.com</a></p>
-
-        <div class="social-links" aria-label="Social media and freelance links">
-          <a href="https://www.freelancer.com/u/FazalehaqDev" target="_blank" rel="noopener noreferrer" title="Fazal-e-Haq on Freelancer.com">Freelancer.com</a>
-          <a href="https://github.com/fazal-e-haq" target="_blank" rel="noopener noreferrer" title="Fazal-e-Haq on GitHub">GitHub</a>
-          <a href="https://www.linkedin.com/in/fazal-e-haq3" target="_blank" rel="noopener noreferrer" title="Fazal-e-Haq on LinkedIn">LinkedIn</a>
-          <a href="https://www.instagram.com/fazalehaq.dev/" target="_blank" rel="noopener noreferrer" title="Fazal-e-Haq on Instagram">Instagram</a>
+      <section id="works">
+        <p class="eyebrow">02 / Selected work</p>
+        <h2>Featured projects</h2>
+        <div class="cards">
+          <article class="card"><h3>CutCount</h3><p>An offline Flutter app for barbers to log haircuts and track earnings.</p><a href="/projects/cutcount">Read the CutCount case study</a></article>
+          <article class="card"><h3>CopyFlutter</h3><p>A Flutter web library of copy-ready UI components, with previews and Dart code.</p><a href="/projects/copyflutter">Read the CopyFlutter case study</a></article>
         </div>
       </section>
+      <section id="contact">
+        <h2>Have an app in mind?</h2>
+        <p>Tell me what you’re working on and what you’d like to build.</p>
+        <div class="actions"><a class="button primary" href="mailto:fazalehaq37405@gmail.com">Email Fazal</a><a href="https://github.com/fazal-e-haq">GitHub</a><a href="https://www.linkedin.com/in/fazal-e-haq3">LinkedIn</a></div>
+      </section>
     </main>
-
-    <footer>
-      <p>© 2026 Fazal-e-Haq. All rights reserved. Built with Flutter 💙</p>
-    </footer>
-
+    <footer>Fazal-e-Haq · Built with Flutter and HTML</footer>
   </div>
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- noscript Fallback (Clean HTML without refresh redirect loops)  -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <noscript>
-    <style>
-      #seo-content { position: relative !important; z-index: 99999 !important; height: auto !important; max-height: none !important; }
-      *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-      body { -ms-overflow-style: none !important; scrollbar-width: none !important; }
-    </style>
-  </noscript>
-
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <!-- Hand-Drawn Charcoal Pencil Splash Screen                      -->
-  <!-- ══════════════════════════════════════════════════════════════ -->
-  <div id="splash-container" aria-hidden="true" role="presentation">
-    <div class="splash-content">
-      <div class="splash-headline">I BUILD DIGITAL PRODUCTS</div>
-      <div class="splash-divider-wrap">
-        <div class="splash-divider"></div>
-      </div>
-      <div class="splash-subtitle">THAT SOLVE REAL PROBLEMS</div>
-    </div>
-  </div>
-
-  <!-- Splash Screen Orchestrator Script -->
-  <script src="splash.js?v=chalk-rough-v3"></script>
-
-  <!-- Flutter Web Bootstrap -->
-  <script src="flutter_bootstrap.js" async></script>
-
+  <div id="portfolio-app"></div>
+  <script src="/portfolio-loader.js" defer></script>
 </body>
-
 </html>

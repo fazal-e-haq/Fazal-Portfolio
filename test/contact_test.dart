@@ -16,6 +16,42 @@ void main() {
     Get.deleteAll();
   });
 
+  testWidgets('Failed email launch keeps the draft and explains the failure', (
+    tester,
+  ) async {
+    Uri? received;
+    final controller = ContactController(
+      openDraft: (uri) async {
+        received = uri;
+        return false;
+      },
+    );
+    addTearDown(controller.onClose);
+    controller.nameController.text = 'Test user';
+    controller.emailController.text = 'test@example.org';
+    controller.messageController.text = 'I need a web app.';
+    await controller.sendEmail();
+    expect(received?.scheme, 'mailto');
+    expect(received?.queryParameters['body'], contains('I need a web app.'));
+    expect(controller.messageController.text, 'I need a web app.');
+    expect(controller.launchError.value, contains('Your draft is still here'));
+    expect(controller.isSending, isFalse);
+  });
+
+  testWidgets('Invalid email never opens an external draft', (tester) async {
+    final controller = ContactController(
+      openDraft: (_) async {
+        fail('Invalid draft opened');
+      },
+    );
+    addTearDown(controller.onClose);
+    controller.nameController.text = 'Test user';
+    controller.emailController.text = 'not-an-email';
+    controller.messageController.text = 'I need a web app.';
+    await controller.sendEmail();
+    expect(controller.emailError.value, 'Enter a valid email address');
+  });
+
   testWidgets('Renders ContactSection on desktop', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1.0;

@@ -13,13 +13,13 @@ class NavBarWidget extends StatelessWidget implements PreferredSizeWidget {
   const NavBarWidget({super.key});
 
   static const List<NavBarItem> items = [
-    NavBarItem(title: 'Intro', index: 0, icon: CupertinoIcons.home),
+    NavBarItem(title: 'Home', index: 0, icon: CupertinoIcons.home),
     NavBarItem(
       title: 'About',
       index: 1,
       icon: CupertinoIcons.person_crop_circle,
     ),
-    NavBarItem(title: 'Works', index: 2, icon: CupertinoIcons.briefcase),
+    NavBarItem(title: 'Work', index: 2, icon: CupertinoIcons.briefcase),
     NavBarItem(title: 'Contact', index: 3, icon: CupertinoIcons.mail),
   ];
 
@@ -86,7 +86,7 @@ class NavBarWidget extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(96);
 }
 
-class NavBarButton extends StatefulWidget {
+class NavBarButton extends StatelessWidget {
   const NavBarButton({
     super.key,
     required this.title,
@@ -100,17 +100,19 @@ class NavBarButton extends StatefulWidget {
   final IconData icon;
   final bool isSelected;
 
-  @override
-  State<NavBarButton> createState() => _NavBarButtonState();
-}
-
-class _NavBarButtonState extends State<NavBarButton> {
-  bool _isPressed = false;
+  void _activate() {
+    AnalyticsService.logNavClick(title, pageIndex);
+    if (Get.isRegistered<ScrollCoordinatorController>()) {
+      Get.find<ScrollCoordinatorController>().scrollToSection(pageIndex);
+    } else if (Get.isRegistered<NavigationController>()) {
+      Get.find<NavigationController>().setIndex(pageIndex);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: widget.title,
+      message: title,
       preferBelow: true,
       verticalOffset: 28,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -120,7 +122,7 @@ class _NavBarButtonState extends State<NavBarButton> {
         strokeWidth: 1.9,
         borderRadius: 10.0,
         wobble: 1.5,
-        seed: widget.pageIndex * 13 + 11,
+        seed: pageIndex * 13 + 11,
       ),
       textStyle: const TextStyle(
         color: AppColors.textMain,
@@ -129,45 +131,30 @@ class _NavBarButtonState extends State<NavBarButton> {
         letterSpacing: 1.0,
         fontFamily: 'Patrick Hand',
       ),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTapDown: (_) => setState(() => _isPressed = true),
-          onTapUp: (_) {
-            setState(() => _isPressed = false);
-            AnalyticsService.logNavClick(widget.title, widget.pageIndex);
-            if (Get.isRegistered<ScrollCoordinatorController>()) {
-              Get.find<ScrollCoordinatorController>().scrollToSection(
-                widget.pageIndex,
-              );
-            } else if (Get.isRegistered<NavigationController>()) {
-              Get.find<NavigationController>().setIndex(widget.pageIndex);
-            }
-          },
-          onTapCancel: () => setState(() => _isPressed = false),
-          behavior: HitTestBehavior.opaque,
-          child: AnimatedScale(
-            scale: _isPressed ? 0.85 : 1.0,
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOutCubic,
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: CustomPaint(
-                painter: widget.isSelected
-                    ? SketchBorderPainter(
-                        color: AppColors.textMain,
-                        strokeWidth: 1.9,
-                        borderRadius: 12.0,
-                        wobble: 1.5,
-                        seed: widget.pageIndex * 9 + 5,
-                      )
-                    : null,
-                child: Center(
-                  child: Icon(widget.icon, size: 22, color: AppColors.textMain),
-                ),
+      child: Semantics(
+        selected: isSelected,
+        child: CustomPaint(
+          painter: isSelected
+              ? SketchBorderPainter(
+                  color: AppColors.textMain,
+                  strokeWidth: 1.9,
+                  borderRadius: 12,
+                  wobble: 1.5,
+                  seed: pageIndex * 9 + 5,
+                )
+              : null,
+          child: TextButton.icon(
+            onPressed: _activate,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textMain,
+              padding: const EdgeInsets.symmetric(horizontal: 13),
+              minimumSize: const Size(48, 46),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
+            icon: Icon(icon, size: 19),
+            label: Text(title, style: const TextStyle(fontSize: 16)),
           ),
         ),
       ),
