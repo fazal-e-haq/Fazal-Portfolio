@@ -61,10 +61,10 @@ async function main() {
       if(x.exceptionDetails) throw Error(x.exceptionDetails.text);
       return x.result.value;
     };
-    let navigation=0; const open=async pathname => {
-      await send('Page.navigate',{url:base+pathname+'?test='+ ++navigation});
+    let navigation=0; const open=async (pathname, hash = '') => {
+      await send('Page.navigate',{url:base+pathname+'?test='+ ++navigation+hash});
       for(let i=0;i<80;i++) {
-        try{if(await evalIn('location.pathname === '+JSON.stringify(pathname)+' && document.readyState === "complete"'))return;}catch{}
+        try{if(await evalIn('location.pathname === '+JSON.stringify(pathname)+' && document.readyState === "complete" && location.hash === '+JSON.stringify(hash)))return;}catch{}
         await sleep(100);
       }
       throw Error('Page did not load: '+pathname);
@@ -74,7 +74,17 @@ async function main() {
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
     for(const [width,height] of sizes){
       await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+      for (const [legacy, section] of [['works','work'],['freelance','contact']]) {
+        await open('/', '#'+legacy);
+        const check=async()=>await evalIn('(() => { const anchor=document.getElementById('+JSON.stringify(legacy)+'); const target=document.getElementById('+JSON.stringify(section)+'); if (!anchor || anchor.nextElementSibling!==target) return false; const heading=target.querySelector("h2").getBoundingClientRect(); return {ok: scrollY>0 && heading.top>=0 && heading.bottom<=innerHeight, scrollY, top:heading.top, bottom:heading.bottom}; })()');
+        let reached;
+        for(let i=0;i<30;i++){reached=await check();if(reached?.ok)break;await sleep(50);}
+        assert.ok(reached?.ok, 'legacy anchor '+legacy+' at width '+width+': '+JSON.stringify(reached));
+      }
       await open('/');
+      for (const [path,name] of [['cutcount','CutCount'],['copyflutter','CopyFlutter']]) {
+        assert.equal(await evalIn('document.querySelector("a[href=\\"/projects/'+path+'\\"]").getAttribute("aria-label")'),'Read the case study: '+name);
+      }
       assert.equal(await evalIn('document.querySelectorAll("h1").length'),1);
       assert.equal(await evalIn('document.documentElement.scrollWidth <= innerWidth'),true,'horizontal overflow '+width);
       assert.equal(await evalIn('document.querySelector(".device img").naturalWidth > 0'),true,'hero screenshot');
