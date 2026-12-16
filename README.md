@@ -71,3 +71,8 @@ flutter run -d chrome
 <div align="center">
   <sub>Built with ✏️ & Flutter by <strong>Fazal-e-Haq</strong></sub>
 </div>
+
+
+## Dot-main portfolio preview
+
+The public web entry is accessible HTML and uses its existing Flutter project assets and Firebase build pipeline. It does not start the Flutter engine; the Dart source remains intact. Build with flutter build web --release, then run node tool/studio_check.cjs with Node 22 and Edge (or set STUDIO_BROWSER to a Chromium executable).
